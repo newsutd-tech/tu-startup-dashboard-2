@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Startup Portfolio Dashboard</title>
+<style>
+  :root{--navy:#172b4d;--blue:#2864dc;--bg:#f4f6fb;--text:#24324a;--muted:#758198;--line:#e8edf5;--green:#16865b;--orange:#c47a12;--red:#c34b55}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:Tahoma,"Noto Sans Thai",sans-serif;color:var(--text)}
+  .app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:#fff;padding:26px 18px;flex-shrink:0}
+  .brand{font-size:18px;font-weight:700;line-height:1.5;margin:0 10px 34px}.brand small{display:block;color:#aebbd2;font-size:11px;font-weight:400;letter-spacing:.5px}
+  .nav-label{font-size:10px;color:#9eacc5;margin:22px 12px 10px;text-transform:uppercase;letter-spacing:1px}.nav a{display:block;color:#d8e0ef;text-decoration:none;padding:12px;border-radius:9px;font-size:13px;margin:4px 0}.nav a.active,.nav a:hover{background:#29436b;color:#fff}
+  .main{flex:1;min-width:0;padding:28px 34px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.eyebrow{font-size:12px;color:var(--muted);margin-bottom:5px}.topbar h1{font-size:25px;margin:0;color:#182b49}.user{font-size:12px;color:var(--muted);background:#fff;padding:10px 14px;border:1px solid var(--line);border-radius:30px}
+  .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:10px 14px;border-radius:8px;cursor:pointer;font-size:12px}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{filter:brightness(.97)}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.filters input,.filters select,.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--text);font:inherit;font-size:12px}.filters input{min-width:230px}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 10px #23395b08}.card{padding:17px}.card .label{font-size:12px;color:var(--muted)}.card .value{font-size:27px;font-weight:700;margin:9px 0 5px;color:#172b4d}.card .hint{font-size:11px;color:var(--green)}
+  .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-bottom:18px}.panel{padding:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.panel h2{font-size:15px;margin:0}.sub{font-size:11px;color:var(--muted)}
+  .bars{height:180px;display:flex;align-items:end;gap:15px;padding:8px 5px 0;border-bottom:1px solid var(--line)}.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:7px}.bar{width:min(38px,70%);background:#8eaff4;border-radius:6px 6px 0 0;min-height:4px;position:relative}.bar span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}.bar-wrap small{font-size:10px;color:var(--muted)}
+  .stage-list{display:grid;gap:14px}.stage-row{display:grid;grid-template-columns:95px 1fr 28px;align-items:center;gap:10px;font-size:11px}.track{height:8px;background:#eef2f8;border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:10px}.stage-row strong{text-align:right;font-size:11px}
+  .table-panel{padding:0;overflow:hidden}.table-head{padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:780px}th,td{text-align:left;padding:13px 16px;border-top:1px solid var(--line);font-size:11px}th{color:var(--muted);font-weight:600;background:#fbfcfe}td strong{font-size:12px}.muted{color:var(--muted)}.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;background:#edf3ff;color:#315db4;white-space:nowrap}.tag.green{background:#e8f6ef;color:var(--green)}.tag.orange{background:#fff4e3;color:var(--orange)}.tag.red{background:#fdecef;color:var(--red)}.empty{text-align:center;padding:30px;color:var(--muted)}
+  .modal{display:none;position:fixed;inset:0;background:#101d33a6;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{background:white;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:22px}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.dialog h2{font-size:17px;margin:0}.close{border:0;background:#f1f3f7;border-radius:50%;width:30px;height:30px;cursor:pointer}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted)}.form textarea{min-height:70px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  footer{font-size:10px;color:#98a2b3;text-align:right;margin:18px 2px}
+  @media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+  @media(max-width:680px){.sidebar{width:64px;padding:18px 8px}.brand{font-size:0;margin:0 0 25px}.brand small{font-size:8px}.nav-label{display:none}.nav a{font-size:0;text-align:center;padding:13px 4px}.nav a:before{content:'•';font-size:20px}.main{padding:20px 14px}.topbar{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{padding:13px}.card .value{font-size:22px}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">TU STARTUP HUB<small>PORTFOLIO MANAGEMENT</small></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav"><a class="active" href="#dashboard">▦ &nbsp; Dashboard</a><a href="#portfolio">◫ &nbsp; Startup Portfolio</a><a href="#reports">▤ &nbsp; Reports</a></nav>
+    <div class="nav-label">Management</div><nav class="nav"><a href="#settings">⚙ &nbsp; Settings</a></nav>
+  </aside>
+  <main class="main" id="dashboard">
+    <div class="topbar"><div><div class="eyebrow">ภาพรวมข้อมูลผู้ประกอบการ</div><h1>Startup Dashboard</h1></div><div class="actions"><button class="btn" id="exportBtn">ส่งออก CSV ↓</button><button class="btn primary" id="addBtn">＋ เพิ่ม Startup</button><span class="user">ผู้ดูแลระบบ ▾</span></div></div>
+    <div class="filters"><input id="search" placeholder="ค้นหาชื่อ Startup / ผู้ก่อตั้ง / อุตสาหกรรม..."/><select id="stageFilter"><option value="">ทุกระยะการพัฒนา</option><option>Ideation</option><option>POC</option><option>Prototype</option><option>MVP</option><option>ตลาดแล้ว</option></select><select id="statusFilter"><option value="">ทุกสถานะ</option><option>กำลังบ่มเพาะ</option><option>สำเร็จ</option><option>ยุติ</option></select></div>
+    <section class="cards"><div class="card"><div class="label">Startup ในระบบ</div><div class="value" id="total">12</div><div class="hint">ข้อมูลตัวอย่างในระบบ</div></div><div class="card"><div class="label">อยู่ระหว่างบ่มเพาะ</div><div class="value" id="incubating">8</div><div class="hint">กำลังได้รับการสนับสนุน</div></div><div class="card"><div class="label">Startup ที่ดำเนินธุรกิจแล้ว</div><div class="value" id="launched">3</div><div class="hint">เข้าสู่ตลาด / มีรายได้</div></div><div class="card"><div class="label">มูลค่าทุนสนับสนุนรวม</div><div class="value" id="funding">฿8.4M</div><div class="hint">มูลค่าตัวอย่างเพื่อแสดงผล</div></div></section>
+    <section class="grid"><div class="panel"><div class="panel-head"><h2>Startup แยกตามปีที่เข้าร่วม</h2><span class="sub">จำนวนทีม</span></div><div class="bars" id="yearChart"></div></div><div class="panel"><div class="panel-head"><h2>สถานะการพัฒนา</h2><span class="sub">สัดส่วนทีม</span></div><div class="stage-list" id="stageChart"></div></div></section>
+    <section class="panel table-panel" id="portfolio"><div class="table-head"><div><h2>Startup Portfolio</h2><div class="sub" style="margin-top:5px">ทะเบียนข้อมูลผู้ประกอบการและความก้าวหน้า</div></div><span class="sub" id="resultCount">แสดง 12 รายการ</span></div><div class="table-wrap"><table><thead><tr><th>Startup / ชื่อกิจการ</th><th>อุตสาหกรรม</th><th>ผู้ก่อตั้ง / ผู้ประสานงาน</th><th>ปีที่เข้าร่วม</th><th>ระยะพัฒนา</th><th>สถานะ</th><th>ทุนสนับสนุน</th></tr></thead><tbody id="startupRows"></tbody></table></div></section>
+    <footer>Startup Portfolio Dashboard Template · สามารถแก้ไขข้อมูลตัวอย่างในไฟล์ JavaScript ได้</footer>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><h2>เพิ่มข้อมูล Startup</h2><button class="close" id="closeModal">✕</button></div><form id="startupForm" class="form">
+  <div class="field"><label>ชื่อ Startup *</label><input name="name" required placeholder="ชื่อกิจการ"/></div><div class="field"><label>อุตสาหกรรม</label><input name="industry" placeholder="เช่น HealthTech"/></div>
+  <div class="field"><label>ผู้ก่อตั้ง / ผู้ประสานงาน</label><input name="founder" placeholder="ชื่อ-นามสกุล"/></div><div class="field"><label>ปีที่เข้าร่วม</label><input name="year" type="number" min="2000" max="2100" value="2569"/></div>
+  <div class="field"><label>ระยะพัฒนา</label><select name="stage"><option>Ideation</option><option>POC</option><option>Prototype</option><option>MVP</option><option>ตลาดแล้ว</option></select></div><div class="field"><label>สถานะ</label><select name="status"><option>กำลังบ่มเพาะ</option><option>สำเร็จ</option><option>ยุติ</option></select></div>
+  <div class="field"><label>ทุนสนับสนุน (บาท)</label><input name="funding" type="number" min="0" value="0"/></div><div class="field"><label>แหล่งทุน</label><input name="fundSource" placeholder="เช่น TED Fund / UBI"/></div>
+  <div class="field full"><label>หมายเหตุ</label><textarea name="notes" placeholder="ข้อมูลเพิ่มเติม"></textarea></div>
+  <div class="field full form-actions"><button type="button" class="btn" id="cancelBtn">ยกเลิก</button><button class="btn primary" type="submit">บันทึกข้อมูล</button></div>
+</form></div></div>
+<script>
+// แก้ไข/เพิ่มข้อมูลตัวอย่างได้จากรายการนี้ หรือเพิ่มผ่านปุ่ม “เพิ่ม Startup”
+let startups = [
+ {name:'MedLingo',industry:'HealthTech',founder:'ทีมวิจัย TU',year:2569,stage:'MVP',status:'กำลังบ่มเพาะ',funding:1500000,fundSource:'TED Fund'},
+ {name:'AgriSense',industry:'AgriTech',founder:'กิตติพงษ์ ว.',year:2568,stage:'Prototype',status:'กำลังบ่มเพาะ',funding:900000,fundSource:'UBI'},
+ {name:'EcoPack',industry:'GreenTech',founder:'ณัฐชา ส.',year:2568,stage:'ตลาดแล้ว',status:'สำเร็จ',funding:1200000,fundSource:'TED Fund'},
+ {name:'SmartLab',industry:'DeepTech',founder:'ทีมวิจัย TU',year:2569,stage:'POC',status:'กำลังบ่มเพาะ',funding:750000,fundSource:'Catalyst Fund'},
+ {name:'FoodWise',industry:'FoodTech',founder:'พิมพ์ชนก จ.',year:2567,stage:'ตลาดแล้ว',status:'สำเร็จ',funding:800000,fundSource:'UBI'},
+ {name:'ReMed',industry:'MedTech',founder:'ธนกร พ.',year:2569,stage:'Ideation',status:'กำลังบ่มเพาะ',funding:300000,fundSource:'มหาวิทยาลัย'},
+ {name:'CarbonTrack',industry:'ClimateTech',founder:'วรัญญา น.',year:2568,stage:'MVP',status:'กำลังบ่มเพาะ',funding:1100000,fundSource:'TED Fund'},
+ {name:'SkillBridge',industry:'EdTech',founder:'อรทัย ม.',year:2567,stage:'ตลาดแล้ว',status:'สำเร็จ',funding:650000,fundSource:'UBI'},
+ {name:'BioMaterial',industry:'Biotech',founder:'ทีมวิจัย TU',year:2569,stage:'Prototype',status:'กำลังบ่มเพาะ',funding:700000,fundSource:'Catalyst Fund'},
+ {name:'TourLocal',industry:'TourismTech',founder:'ปภังกร ร.',year:2568,stage:'POC',status:'ยุติ',funding:250000,fundSource:'UBI'},
+ {name:'FinNext',industry:'FinTech',founder:'ศิริพร ท.',year:2567,stage:'MVP',status:'กำลังบ่มเพาะ',funding:180000,fundSource:'มหาวิทยาลัย'},
+ {name:'AquaSense',industry:'ClimateTech',founder:'ภาณุวัฒน์ ก.',year:2569,stage:'Ideation',status:'กำลังบ่มเพาะ',funding:70000,fundSource:'มหาวิทยาลัย'}
+];
+const $=id=>document.getElementById(id); const money=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+function render(){const q=$('search').value.toLowerCase(),st=$('stageFilter').value,ss=$('statusFilter').value;const data=startups.filter(x=>(!q||[x.name,x.industry,x.founder].join(' ').toLowerCase().includes(q))&&(!st||x.stage===st)&&(!ss||x.status===ss));
+ $('startupRows').innerHTML=data.length?data.map(x=>`<tr><td><strong>${esc(x.name)}</strong><div class="muted" style="margin-top:4px">${esc(x.fundSource||'-')}</div></td><td>${esc(x.industry||'-')}</td><td>${esc(x.founder||'-')}</td><td>${esc(x.year||'-')}</td><td><span class="tag">${esc(x.stage)}</span></td><td><span class="tag ${x.status==='สำเร็จ'?'green':x.status==='ยุติ'?'red':'orange'}">${esc(x.status)}</span></td><td>${money(x.funding)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">ไม่พบข้อมูล Startup</td></tr>';
+ $('resultCount').textContent=`แสดง ${data.length} จาก ${startups.length} รายการ`; $('total').textContent=startups.length;$('incubating').textContent=startups.filter(x=>x.status==='กำลังบ่มเพาะ').length;$('launched').textContent=startups.filter(x=>x.stage==='ตลาดแล้ว'&&x.status==='สำเร็จ').length;$('funding').textContent='฿'+(startups.reduce((s,x)=>s+Number(x.funding||0),0)/1000000).toFixed(1)+'M';renderCharts();}
+function renderCharts(){const years=[2567,2568,2569,2570];const counts=years.map(y=>startups.filter(x=>Number(x.year)===y).length),max=Math.max(1,...counts);$('yearChart').innerHTML=years.map((y,i)=>`<div class="bar-wrap"><div class="bar" style="height:${counts[i]/max*135}px"><span>${counts[i]}</span></div><small>${y}</small></div>`).join('');const stages=['Ideation','POC','Prototype','MVP','ตลาดแล้ว'];$('stageChart').innerHTML=stages.map(s=>{const n=startups.filter(x=>x.stage===s).length,p=startups.length?n/startups.length*100:0;return `<div class="stage-row"><span>${s}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><strong>${n}</strong></div>`}).join('');}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+['search','stageFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+function modal(show){$('modal').classList.toggle('show',show)}$('addBtn').onclick=()=>modal(true);$('closeModal').onclick=$('cancelBtn').onclick=()=>modal(false);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))modal(false)});
+$('startupForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);startups.unshift(Object.fromEntries(f.entries()));startups[0].funding=Number(startups[0].funding||0);startups[0].year=Number(startups[0].year||0);e.target.reset();modal(false);render()});
+$('exportBtn').onclick=()=>{const headers=['Startup','Industry','Founder','Year','Stage','Status','Funding_THB','Funding_Source'];const rows=startups.map(x=>[x.name,x.industry,x.founder,x.year,x.stage,x.status,x.funding,x.fundSource]);const csv='\uFEFF'+[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='startup-portfolio.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body>
+</html>
